@@ -26,6 +26,16 @@
 
 #include "hal/hal.h"
 
+/***
+ *
+ * UCLLLLLLLLLLLLLLLLLLLLLLLLLL
+ * UCLLLLLLLLLLLLLLLLLLLLLLLLLL
+ * UCLLLLLLLLLLLLLLLLLLLLLLLLLL
+ *
+ */
+
+#include "controls/buttontype1.h"
+
 /*********************
  *      DEFINES
  *********************/
@@ -52,6 +62,56 @@
 
 #if LV_USE_OS != LV_OS_FREERTOS
 
+static bool is_dimension_visible = false;
+
+void boundary_dimensions(lv_obj_t* obj, lv_color_t color)
+{
+  if(!is_dimension_visible)
+    return;
+
+  lv_obj_update_layout(obj); // Sometimes need to force update layout
+  lv_obj_t * rect = lv_obj_create(obj);
+  lv_obj_set_style_bg_color(rect, color, LV_PART_MAIN);
+  lv_obj_set_style_bg_opa(rect, 0, LV_PART_MAIN);
+  lv_obj_set_style_radius(rect, 0, LV_PART_MAIN);
+  lv_obj_set_size(rect, lv_obj_get_width(obj), lv_obj_get_height(obj));
+}
+
+static void show_dimensions(lv_event_t * e)
+{
+    lv_event_code_t code = lv_event_get_code(e);
+    if(code == LV_EVENT_VALUE_CHANGED) {
+        is_dimension_visible = !is_dimension_visible;
+    }
+}
+
+static void button1_event_cb(lv_event_t * e)
+{
+  lv_event_code_t code = lv_event_get_code(e);
+  if(code == LV_EVENT_CLICKED) {
+    printf("button 1 click\n");
+    fflush(stdout);
+  }
+}
+
+static void button2_event_cb(lv_event_t * e)
+{
+  lv_event_code_t code = lv_event_get_code(e);
+  if(code == LV_EVENT_CLICKED) {
+    printf("button 2 click\n");
+    fflush(stdout);
+  }
+}
+
+static void button3_event_cb(lv_event_t * e)
+{
+  lv_event_code_t code = lv_event_get_code(e);
+  if(code == LV_EVENT_CLICKED) {
+    printf("button 3 click\n");
+    fflush(stdout);
+  }
+}
+
 int main(int argc, char **argv)
 {
   (void)argc; /*Unused*/
@@ -69,7 +129,40 @@ int main(int argc, char **argv)
   /* - lv_demo_stress(); */
   /* - lv_example_label_1(); */
   /* - etc. */
-  lv_demo_widgets();
+  // lv_demo_widgets();
+
+/***
+ *
+ * UCLLLLLLLLLLLLLLLLLLLLLLLLLL
+ * UCLLLLLLLLLLLLLLLLLLLLLLLLLL
+ * UCLLLLLLLLLLLLLLLLLLLLLLLLLL
+ *
+ */
+
+  lv_obj_t * cont_col = lv_obj_create(lv_scr_act());
+  lv_obj_set_style_bg_color(cont_col, lv_color_hex(0x000000), LV_PART_MAIN);
+  lv_obj_set_style_bg_opa(cont_col, LV_OPA_COVER, LV_PART_MAIN);
+  lv_obj_set_size(cont_col, 320, 480);
+  lv_obj_center(cont_col);
+  lv_obj_set_flex_flow(cont_col, LV_FLEX_FLOW_COLUMN);
+
+  char* buttonLabel1 = "1";
+  char* buttonLabel2 = "long text test button truncated";
+  char* buttonLabel3 = "hello";
+  lv_obj_t* uclbutton1 = ucl_button_type_1(cont_col, buttonLabel1, button1_event_cb);
+  lv_obj_t* uclbutton2 = ucl_button_type_1(cont_col, buttonLabel2, button2_event_cb);
+  lv_obj_t* uclbutton3 = ucl_button_type_1(cont_col, buttonLabel3, button3_event_cb);
+
+  // Need to investigate how to binding to toggle showdimensions
+  lv_obj_t * cb;
+  cb = lv_checkbox_create(cont_col);
+  lv_checkbox_set_text(cb, "Show dimensions");
+  lv_obj_set_style_text_color(cb, lv_color_hex(0xffffff), LV_PART_MAIN);
+  lv_obj_add_event_cb(cb, show_dimensions, LV_EVENT_ALL, NULL);
+
+  boundary_dimensions(lv_obj_get_child(uclbutton1, 0), lv_color_hex(0xffffff));
+  boundary_dimensions(lv_obj_get_child(uclbutton2, 0), lv_color_hex(0xffffff));
+  boundary_dimensions(lv_obj_get_child(uclbutton3, 0), lv_color_hex(0xffffff));
 
   while(1) {
     /* Periodically call the lv_task handler.
@@ -94,4 +187,3 @@ int main(int argc, char **argv)
 /**********************
  *   STATIC FUNCTIONS
  **********************/
-
